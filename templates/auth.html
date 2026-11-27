@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set label = '注册' if registering else '登录' %}
+{% block title %}{{ label }} · 办公室留言板{% endblock %}
+{% block content %}
+  <h1>{{ label }}</h1>
+  <form class="card" method="post" action="{{ url_for('register' if registering else 'login') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label for="name">{{ '昵称（公开显示，也是登录名）' if registering else '昵称' }}</label>
+    <input id="name" name="name" autocomplete="username" maxlength="24" required>
+    <label for="password">密码{% if registering %}（至少 6 个字符）{% endif %}</label>
+    <input id="password" name="password" type="password" maxlength="128"
+           {% if registering %}minlength="6"{% endif %}
+           autocomplete="{{ 'new-password' if registering else 'current-password' }}" required>
+    <button>{{ label }}</button>
+  </form>
+  {% if registering %}
+    <p>已有账号？<a href="{{ url_for('login') }}">去登录</a></p>
+  {% else %}
+    <p>没有账号？<a href="{{ url_for('register') }}">去注册</a></p>
+    {% if public_read %}
+      <form class="card" method="post" action="{{ url_for('guest') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <h2>匿名访客</h2>
+        <p>无需填写个人资料。退出或清除浏览器数据后无法找回访客身份。访客不能私聊。</p>
+        <button class="secondary">以访客身份进入</button>
+      </form>
+    {% endif %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>公开留言</h1>
+  <p class="muted">这里的内容对所有能访问留言板的人可见。请勿发布敏感信息。</p>
+  {% if g.display_name %}
+    <form class="card" method="post" action="{{ url_for('post') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label for="new-post">写一条留言</label>
+      <textarea id="new-post" name="body" rows="3" maxlength="1000" required></textarea>
+      <button>发布留言</button>
+    </form>
+  {% else %}
+    <p class="notice"><a href="{{ url_for('login') }}">登录或以访客身份进入</a>后，就可以发帖和回复。</p>
+  {% endif %}
+
+  {% for post in posts %}
+    <article class="card" id="post-{{ post.id }}">
+      <div class="meta"><strong>{{ post.author }}</strong><span>{{ post.created }} UTC</span></div>
+      <p class="body">{{ post.body }}</p>
+      {% for reply in replies.get(post.id, []) %}
+        <div class="reply">
+          <div class="meta"><strong>{{ reply.author }}</strong><span>{{ reply.created }} UTC</span></div>
+          <p class="body">{{ reply.body }}</p>
+        </div>
+      {% endfor %}
+      {% if g.display_name %}
+        <details>
+          <summary>回复</summary>
+          <form method="post" action="{{ url_for('post', parent=post.id) }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token }}">
+            <label for="reply-{{ post.id }}">回复内容</label>
+            <textarea id="reply-{{ post.id }}" name="body" rows="2" maxlength="1000" required></textarea>
+            <button>发布回复</button>
+          </form>
+        </details>
+      {% endif %}
+    </article>
+  {% else %}
+    <p class="card muted">还没有留言。</p>
+  {% endfor %}
+  {% if posts %}<p class="muted">最多显示最近 50 条留言，每条最多显示最近 20 条回复。</p>{% endif %}
+{% endblock %}

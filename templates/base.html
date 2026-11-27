@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}办公室留言板{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <nav aria-label="主导航">
+      <a class="brand" href="{{ url_for('index') }}">办公室留言板</a>
+      <div class="nav-actions">
+        {% if g.account %}<a href="{{ url_for('contacts') }}">私聊</a>{% endif %}
+        {% if g.display_name %}
+          <span>{{ g.display_name }}</span>
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token }}">
+            <button class="secondary">退出</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}">登录</a>
+          <a href="{{ url_for('register') }}">注册</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main>
+    {% if config.LAN_DEMO %}
+      <p class="notice">局域网试用模式：连接未加密，请只用测试账号，不要复用真实密码或发送敏感信息。</p>
+    {% endif %}
+    {% for message in get_flashed_messages() %}
+      <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

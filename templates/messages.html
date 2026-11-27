@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}私聊 · 办公室留言板{% endblock %}
+{% block content %}
+  {% if member %}
+    <a href="{{ url_for('contacts') }}">← 返回联系人</a>
+    <h1>与 {{ member.name }} 的私聊</h1>
+  {% else %}
+    <h1>私聊联系人</h1>
+  {% endif %}
+  <p class="muted">仅限注册用户。私聊不公开，但没有端到端加密，请勿发送敏感信息。</p>
+  {% if member %}
+    <section class="card" aria-label="最近 100 条消息">
+      {% for message in messages %}
+        <article class="reply">
+          <div class="meta">
+            <strong>{{ '我' if message.sender == g.account.id else member.name }}</strong>
+            <span>{{ message.created }} UTC</span>
+          </div>
+          <p class="body">{{ message.body }}</p>
+        </article>
+      {% else %}
+        <p class="muted">还没有消息。</p>
+      {% endfor %}
+    </section>
+    <form class="card" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label for="message">写一条私信</label>
+      <textarea id="message" name="body" rows="3" maxlength="1000" required></textarea>
+      <button>发送</button>
+    </form>
+    <p class="muted">最多显示最近 100 条消息。刷新页面可以查看新消息。</p>
+  {% else %}
+    <ul class="card contacts">
+      {% for person in members %}
+        <li><a href="{{ url_for('conversation', member_id=person.id) }}">{{ person.name }}</a></li>
+      {% else %}
+        <li class="muted">还没有其他注册用户。</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}
